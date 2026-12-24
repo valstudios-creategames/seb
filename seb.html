@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merry Christmas</title>
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    background: #05070d;
+    color: #f5f5f5;
+}
+
+body {
+    background:
+        radial-gradient(ellipse at 50% 15%, rgba(35,55,90,.23), transparent 60%),
+        radial-gradient(ellipse at 50% 100%, rgba(20,35,65,.2), transparent 65%),
+        #05070d;
+}
+
+.screen {
+    position: fixed;
+    inset: 0;
+    display: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1.5s ease;
+}
+
+.screen.active { opacity: 1; visibility: visible; }
+
+/* SNOW */
+#snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 20;
+}
+
+.snowflake {
+    position: absolute;
+    top: -10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.75);
+    animation: snowfall linear infinite;
+}
+
+@keyframes snowfall {
+    from { transform: translateY(-10px); }
+    to { transform: translateY(110vh); }
+}
+
+/* START */
+#start-screen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    cursor: pointer;
+    padding: 25px;
+}
+
+.start-title {
+    font-size: 16px;
+    letter-spacing: 3px;
+    animation: pulse 3s infinite;
+}
+
+.start-subtitle {
+    font-size: 12px;
+    color: #929db0;
+    font-weight: normal;
+}
+
+@keyframes pulse {
+    0%,100% { opacity: .5; }
+    50% { opacity: 1; }
+}
+
+/* LETTER SCREENS */
+#intro-screen,
+#letters-screen {
+    overflow-y: auto;
+    overflow-x: hidden;
+    align-items: flex-start;
+    padding: 55px 22px;
+    scrollbar-width: none;
+}
+
+#intro-screen::-webkit-scrollbar,
+#letters-screen::-webkit-scrollbar { display: none; }
+
+.letter-container {
+    width: 100%;
+    max-width: 650px;
+    margin: auto;
+    padding: 20px 0 50px;
+}
+
+.letter-content {
+    font-size: 15px;
+    line-height: 1.9;
+    color: #e3e7ef;
+}
+
+.letter-content p {
+    margin-bottom: 25px;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 1.8s ease, transform 1.8s ease;
+}
+
+.letter-content p.revealed { opacity: 1; transform: translateY(0); }
+
+.letter-note {
+    font-weight: normal;
+    font-style: italic;
+    color: #aebbd0;
+}
+
+/* AUDIO */
+.audio-container {
+    margin-top: 35px;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+}
+
+.audio-container.revealed { opacity: 1; }
+.audio-container audio { width: 100%; height: 42px; }
+
+/* NEXT */
+.next-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 35px;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+}
+
+.next-container.revealed { opacity: 1; }
+
+.next-button {
+    border: 1px solid rgba(210,220,240,.35);
+    background: transparent;
+    color: #e8edf7;
+    padding: 11px 20px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+}
+
+/* GALLERY: Star Wars style crawl */
+#gallery-screen {
+    display: none;
+    overflow: hidden;
+    perspective: 700px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 5%, #000 40%);
+    mask-image: linear-gradient(to bottom, transparent 5%, #000 40%);
+}
+
+/* the tilted floor the photos travel on */
+.gallery-wrapper {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 100%;
+    transform: rotateX(25deg); /* 0deg = flat, no tilt */
+}
+
+.gallery {
+    position: absolute;
+    top: 100%; /* starts below the screen */
+    left: 0;
+    right: 0;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 0 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 220px; /* space between photos */
+}
+
+.gallery img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 65vh;
+    object-fit: contain;
+    border-radius: 3px;
+}
+
+/* ENDING */
+#ending-screen {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 22px;
+    text-align: center;
+    padding: 25px;
+}
+
+.ending-title {
+    font-size: clamp(25px,7vw,42px);
+    letter-spacing: 5px;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 2s ease, transform 2s ease;
+}
+
+.ending-signature {
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: #aebbd0;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 2s ease, transform 2s ease;
+}
+
+.ending-title.revealed,
+.ending-signature.revealed { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+
+<body>
+
+<div id="snow"></div>
+
+<audio id="background-music" src="christmas.mp3" loop></audio>
+
+<audio id="gallery-music" src="gallery.mp3" loop preload="auto"></audio>
+
+<!-- START -->
+<section id="start-screen" class="screen active">
+    <div class="start-title">TAP ANYWHERE TO BEGIN</div>
+    <div class="start-subtitle">(merry christmas :&gt;&gt;)</div>
+</section>
+
+<!-- INTRO LETTER -->
+<section id="intro-screen" class="screen">
+    <div class="letter-container">
+
+        <div class="letter-content" id="intro-content">
+            <p>You'll most likely receive this on Christmas. I wanted this to be extra special because I didn't have any gifts to give you, and so, here are a few letters I wrote for you during the four months of us talking.</p>
+
+            <p>I wanted this to be a look back, a little collection of memories, and a long appreciation note for you. For your unconditional love, for everything you have done for me, and for all the little things that you might not even realize I appreciate.</p>
+
+            <p>You deserve everything, my wonderful baby. Isa, agii, and everything! I hope these letters remind you of just how loved and appreciated you are.</p>
+        </div>
+
+        <div class="audio-container" id="audio-container">
+            <audio controls>
+                <source src="audio1.aac" type="audio/aac">
+            </audio>
+        </div>
+
+        <div class="next-container" id="intro-next">
+            <button class="next-button" onclick="showCombinedLetters()">NEXT →</button>
+        </div>
+
+    </div>
+</section>
+
+<!-- SEPTEMBER + OCTOBER -->
+<section id="letters-screen" class="screen">
+    <div class="letter-container">
+
+        <div class="letter-content" id="combined-content">
+
+            <p>OH, September days. The month when we first met.</p>
+
+            <p>I remember these as the papansin days. You caught my eye almost immediately, this mahinhin and ridiculously cute boy sitting in front of me. I still laugh thinking about how kapal ng mukha ko was when I invited you out while you were on your way to Navotas ata iyon. Basta, naka-solo trip ka pa that time. HWUAHAHAHA Ang lakas ng loob ko, no?</p>
+
+            <p>But honestly, if I had multiple lives, I would do it all over again. In every lifetime, in every possible version of existence, I would still choose to approach you. I would choose to take that chance, to try my hardest, and to get to know you beyond what meets the eye.</p>
+
+            <p>I've always seen you as someone I wanted to hold. Not because you necessarily needed someone to hold you, but simply because I wanted to. I wanted to be there, to hold you close, and to show you just how much love one person could possibly give. I wanted you to experience the gentlest kind of affection, the kind that doesn't ask you to be anything other than yourself. And you know what? That feeling never really went away. I still want to. I have always wanted to, and I think a part of me always will.</p>
+
+            <p>I remember when you first introduced me to the idea of tough love, when you started telling me about how you were raised and the things that shaped the way you are. It made me even more intrigued by you. It made me realize that there was so much more to the boy I first found cute in front of me.</p>
+
+            <p>I began seeing you as this beautifully complex person, someone with so many layers, experiences, and little things that made you who you are. And I wanted to understand all of them. Not just the parts that were easy to love, but also the parts that were difficult to explain, the parts you might not always know how to show, and even the parts you were still figuring out yourself.</p>
+
+            <p>I didn't want to simply know you. I wanted to understand you. I wanted to learn the little things that made you smile, the things that made you quiet, the things that hurt you, and the things you rarely got to talk about. I wanted to know the person behind everything, and I still feel incredibly lucky that I got the chance to.</p>
+
+            <p>Back to the cinema date. That was the very first time that you felt me flinch at the physical touch. A touch that was so special to me that until now I still feel that sense of respect and love. I remember that time I felt so safe. It felt so good, and I have never felt that good.</p>
+
+            <p>It was the happiest day of my September, and it was with you. Your touch, the smell of your hair, the way I squeezed your hands if the scene was too emotional. It is everything when I am with you. Beyond anything.</p>
+
+            <p>October was the month I got to know you a little more. It was a month filled with obstacles that we managed to get through, or rather, that you managed to get through. And I am so, so proud of you. Proud of how far you've come, of the patience you've learned to give yourself, and of the grace you continue to carry despite everything.</p>
+
+            <p>May all the things you've ever thought lowly of yourself for, all the regrets and decisions you wish you could take back, slowly wither away, melting into the snow. You were trying. You were doing everything you could with what you had at the time, and I hope you give yourself the same understanding you so often deserve. I am genuinely proud of you.</p>
+
+            <p>I don't think I fully saw the bigger picture back then, kasi I was also emotionally inclined. I had my own feelings clouding the way I understood everything. But looking back now, seeing how you managed to carry yourself through all of it, I don't think one could ever be proud enough of you.</p>
+
+            <p>(I'm writing this while preparing handa para sa Christmas, hauahhahah. Sorry po kung di me masyado nakakapag-reply earlier. I was also doing this hehe.)</p>
+
+            <p>And yes, back to the point. You grew up so tough, and that's something I've always admired about you. Your confidence in the things you say, your convictions, and the way you stand by what you believe in. Despite everything that happened, everything you had to go through, you still turned out to be such a wonderful person. And I hope you never lose sight of that.</p>
+
+            <p>Back then, I used to get this aching feeling whenever something about your past came to mind. Whenever I remembered the wrongs this world had done to you, it hurt. It hurt to imagine that innocent little you having to endure things you never should have had to experience in the first place.</p>
+
+            <p>This world has taken so much from you. It gave you reasons to hurt, experiences that forced you to grow, and lessons that came at the expense of parts of your innocence. And sometimes, I wish you never had to learn some of those things the way you did.</p>
+
+            <p>But more than anything, I hope that whenever you're with me, you never feel like you have to be tough all the time. I hope that little bit of innocence in you still gets to shine. That you can be soft, be silly, be vulnerable, and simply be yourself without having to guard every part of you.</p>
+
+            <p>You deserve to experience that kind of gentleness, too.</p>
+
+            <p class="letter-note">I had no time to finish the letters but I think this is enough ung others are for ano po new years hihi</p>
+
+        </div>
+
+        <div class="next-container" id="letters-next">
+            <button class="next-button" onclick="showGallery()">NEXT →</button>
+        </div>
+
+    </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery-screen" class="screen">
+    <div class="gallery-wrapper">
+        <div class="gallery" id="final-gallery">
+            <img src="image1.jpg" alt="Memory 1">
+            <img src="image2.jpg" alt="Memory 2">
+            <img src="image3.jpg" alt="Memory 3">
+            <img src="image4.jpg" alt="Memory 4">
+            <img src="image5.jpg" alt="Memory 5">
+            <img src="image6.jpg" alt="Memory 6">
+            <img src="image7.jpg" alt="Memory 7">
+            <img src="image8.jpg" alt="Memory 8">
+            <img src="image9.jpg" alt="Memory 9">
+            <img src="image10.jpg" alt="Memory 10">
+            <img src="image11.jpg" alt="Memory 11">
+            <img src="image12.jpg" alt="Memory 12">
+        </div>
+    </div>
+</section>
+
+<!-- ENDING -->
+<section id="ending-screen" class="screen">
+    <div class="ending-title" id="ending-text">MERRY CHRISTMAS</div>
+    <div class="ending-signature" id="ending-signature">-Jm</div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+const startScreen = $("start-screen");
+const introScreen = $("intro-screen");
+const lettersScreen = $("letters-screen");
+const galleryScreen = $("gallery-screen");
+const endingScreen = $("ending-screen");
+const backgroundMusic = $("background-music");
+
+backgroundMusic.volume = 0.25;
+
+/* SNOW */
+for (let i = 0; i < 45; i++) {
+    const flake = document.createElement("div");
+    flake.className = "snowflake";
+    flake.style.left = Math.random() * 100 + "%";
+
+    const size = 2 + Math.random() * 3;
+    flake.style.width = flake.style.height = size + "px";
+    flake.style.animationDuration = (8 + Math.random() * 12) + "s";
+    flake.style.animationDelay = (-Math.random() * 20) + "s";
+
+    $("snow").appendChild(flake);
+}
+
+/* SCREEN TRANSITION */
+async function switchScreen(from, to, callback) {
+    from.classList.remove("active");
+    await wait(1500);
+    from.style.display = "none";
+    to.style.display = "flex";
+
+    requestAnimationFrame(() => {
+        to.classList.add("active");
+        if (callback) callback();
+    });
+}
+
+/* START */
+let hasStarted = false;
+
+startScreen.addEventListener("click", () => {
+    if (hasStarted) return;
+    hasStarted = true;
+
+    backgroundMusic.play().catch(() => {});
+
+    switchScreen(startScreen, introScreen, () => {
+        revealParagraphs($("intro-content"), 2600, () => {
+            $("audio-container").classList.add("revealed");
+            setTimeout(() => $("intro-next").classList.add("revealed"), 1000);
+        });
+    });
+});
+
+/* LETTER REVEAL */
+function revealParagraphs(container, delay, callback) {
+    const paragraphs = Array.from(container.querySelectorAll("p"));
+
+    paragraphs.forEach((paragraph, index) => {
+        setTimeout(() => {
+            paragraph.classList.add("revealed");
+            if (index === paragraphs.length - 1) setTimeout(callback, 2000);
+        }, index * delay);
+    });
+}
+
+/* NEXT: COMBINED LETTER */
+let lettersShown = false;
+
+function showCombinedLetters() {
+    if (lettersShown) return;
+    lettersShown = true;
+
+    switchScreen(introScreen, lettersScreen, () => {
+        revealParagraphs($("combined-content"), 2600, () => {
+            $("letters-next").classList.add("revealed");
+        });
+    });
+}
+
+/* WAIT FOR ALL PHOTOS TO LOAD */
+function waitForImages(images) {
+    return Promise.all(images.map(img => {
+        if (img.complete) return Promise.resolve();
+
+        return new Promise(resolve => {
+            img.addEventListener("load", resolve, { once: true });
+            img.addEventListener("error", resolve, { once: true });
+        });
+    }));
+}
+
+/* GALLERY CASCADE */
+let galleryShown = false;
+
+async function showGallery() {
+    if (galleryShown) return;
+    galleryShown = true;
+
+    // Switch songs right on the tap, so phones allow playback
+    backgroundMusic.pause();
+    document.querySelector(".audio-container audio").pause();
+
+    const galleryMusic = $("gallery-music");
+    galleryMusic.volume = 0.35;
+    galleryMusic.play().catch(() => backgroundMusic.play().catch(() => {}));
+
+    lettersScreen.classList.remove("active");
+    await wait(1500);
+    lettersScreen.style.display = "none";
+
+    galleryScreen.style.display = "block";
+
+    const track = $("final-gallery");
+    await waitForImages(Array.from(track.querySelectorAll("img")));
+    await new Promise(resolve => requestAnimationFrame(resolve));
+
+    galleryScreen.classList.add("active");
+
+    const speed = 55; // pixels per second: higher = faster
+    const distance = track.offsetHeight + galleryScreen.clientHeight * 2;
+
+    const crawl = track.animate(
+        [
+            { transform: "translateY(0)" },
+            { transform: `translateY(-${distance}px)` }
+        ],
+        { duration: distance / speed * 1000, easing: "linear", fill: "forwards" }
+    );
+
+    await crawl.finished;
+    showEnding();
+}
+
+/* ENDING */
+async function showEnding() {
+    galleryScreen.classList.remove("active");
+    await wait(1500);
+    galleryScreen.style.display = "none";
+    endingScreen.style.display = "flex";
+
+    requestAnimationFrame(async () => {
+        endingScreen.classList.add("active");
+        await wait(900);
+        $("ending-text").classList.add("revealed");
+        await wait(1000);
+        $("ending-signature").classList.add("revealed");
+    });
+}
+</script>
+
+</body>
+</html>
